@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smart Library — Admin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230a0a0a'/%3E%3Cpath d='M6 6h12M6 10h12M6 14h8' stroke='%23f4f3f1' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+<link rel="stylesheet" href="css/style.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("sl-theme");
+      if (t === "light") document.documentElement.setAttribute("data-theme", "light");
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+  <!-- ================= LOGIN VIEW ================= -->
+  <div class="login-wrap" id="loginView">
+    <button class="icon-btn login-top" id="themeToggleLogin" title="Toggle theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M4.5 12H2M22 12h-2.5M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+    </button>
+    <div class="card login-card">
+      <div class="login-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+      <p class="eyebrow">Smart Library</p>
+      <h1>Admin sign in</h1>
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" type="text" autocomplete="username" value="admin" />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" />
+      </div>
+      <button class="btn full" id="loginBtn">Sign in</button>
+      <div class="error-text" id="loginError"></div>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN VIEW ================= -->
+  <div class="page" id="adminView" style="display:none;">
+    <div class="topbar card">
+      <div class="brand">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+        <div>
+          <h1>Smart Library</h1>
+          <div class="eyebrow"><span class="status-dot live" id="statusDot"></span> Admin panel</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge" id="whoami"></span>
+        <button class="icon-btn" id="themeToggle" title="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M4.5 12H2M22 12h-2.5M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+        </button>
+        <a class="top-nav-link" href="index.html">View public dashboard</a>
+        <button class="btn btn-sm btn-ghost" id="logoutBtn">Sign out</button>
+      </div>
+    </div>
+
+    <!-- Today at a glance -->
+    <div class="stats-row" style="margin-bottom:14px;">
+      <div class="card stat-card skeleton" id="cardCheckins">
+        <div class="value" id="statCheckins">–</div>
+        <div class="label">Checked in today</div>
+      </div>
+      <div class="card stat-card skeleton" id="cardActive">
+        <div class="value" id="statActive">–</div>
+        <div class="label">Active right now</div>
+      </div>
+      <div class="card stat-card skeleton" id="cardAvgDuration">
+        <div class="value" id="statAvgDuration">–</div>
+        <div class="label">Avg. stay today</div>
+      </div>
+      <div class="card stat-card skeleton" id="cardOccRate">
+        <div class="value" id="statOccRate">–</div>
+        <div class="label">Live occupancy</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:14px;">
+      <!-- Register a student -->
+      <div class="card" style="padding:22px;">
+        <div class="section-title">Register a student</div>
+
+        <div class="tap-panel" id="tapPanel"><!-- filled by admin.js --></div>
+        <input type="hidden" id="f_uid_hidden" />
+
+        <div id="regFormFields" class="form-hidden">
+          <div class="field">
+            <label for="f_name">Full name</label>
+            <input id="f_name" placeholder="e.g. Ananya Rao" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="f_reg">Register number</label>
+            <input id="f_reg" placeholder="e.g. CSE2023001" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="f_dept">Department</label>
+            <select id="f_dept"></select>
+          </div>
+          <div class="field">
+            <label for="f_gender">Gender</label>
+            <select id="f_gender">
+              <option>Male</option>
+              <option>Female</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <button class="btn full" id="addStudentBtn" type="button">Add student</button>
+          <div class="error-text" id="addStudentMsg"></div>
+        </div>
+      </div>
+
+      <!-- Registered students -->
+      <div class="card" style="padding:22px; max-height: 520px; overflow-y:auto;">
+        <div class="panel-head">
+          <div class="section-title" style="margin:0;">Registered students</div>
+          <button class="btn btn-sm btn-ghost" id="exportStudentsBtn" type="button">Export CSV</button>
+        </div>
+        <div class="search-input" style="margin-bottom:12px;">
+          <span id="studentSearchIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.2" y2="16.2"/></svg></span>
+          <input id="studentSearch" type="text" placeholder="Search by name, reg no., or dept…" autocomplete="off" />
+        </div>
+        <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-key="full_name">Name</th>
+              <th class="sortable" data-key="register_number">Reg No.</th>
+              <th class="sortable" data-key="department_name">Dept</th>
+              <th class="mono">UID</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="studentsTableBody"></tbody>
+        </table>
+        </div>
+        <div class="empty-state" id="studentsEmpty" style="display:none;">No students match your search.</div>
+      </div>
+    </div>
+
+    <!-- Active sessions -->
+    <div class="card" style="padding:22px; margin-bottom:14px;">
+      <div class="panel-head">
+        <div class="section-title" style="margin:0;">Active sessions <span class="badge" id="activeCount">0</span></div>
+        <button class="btn btn-sm btn-ghost" id="exportSessionsBtn" type="button">Export CSV</button>
+      </div>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Student</th><th>Dept</th><th class="mono">Seat</th><th>Scanned in</th><th>Elapsed</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody id="sessionsTableBody"></tbody>
+      </table>
+      </div>
+      <div class="empty-state" id="sessionsEmpty" style="display:none;">No one is currently seated.</div>
+    </div>
+
+    <!-- Recent activity + Analytics -->
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="card" style="padding:22px;">
+        <div class="panel-head">
+          <div class="section-title" style="margin:0;">Recent activity</div>
+          <span class="status-dot live" id="activityDot" title="Live"></span>
+        </div>
+        <div class="activity-feed" id="activityFeed"></div>
+        <div class="empty-state" id="activityEmpty" style="display:none;">Nothing logged yet.</div>
+      </div>
+      <div class="card" style="padding:22px;">
+        <div class="panel-head">
+          <div class="section-title" style="margin:0;">Peak hours</div>
+        </div>
+        <canvas id="peakHoursChart" height="220"></canvas>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card" style="padding:22px;">
+        <div class="section-title">Department-wise attendance</div>
+        <canvas id="deptChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= EDIT STUDENT MODAL ================= -->
+  <div class="modal-overlay" id="editOverlay" style="display:none;">
+    <div class="modal-card">
+      <h2>Edit student</h2>
+      <div class="field">
+        <label for="e_uid">NFC tag UID</label>
+        <input id="e_uid" />
+      </div>
+      <div class="field">
+        <label for="e_name">Full name</label>
+        <input id="e_name" />
+      </div>
+      <div class="field">
+        <label for="e_reg">Register number</label>
+        <input id="e_reg" />
+      </div>
+      <div class="field">
+        <label for="e_dept">Department</label>
+        <select id="e_dept"></select>
+      </div>
+      <div class="field">
+        <label for="e_gender">Gender</label>
+        <select id="e_gender">
+          <option>Male</option>
+          <option>Female</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="error-text" id="editMsg"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="editCancelBtn" type="button">Cancel</button>
+        <button class="btn" id="editSaveBtn" type="button">Save changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

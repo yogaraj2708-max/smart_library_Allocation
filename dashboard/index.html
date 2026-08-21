@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smart Library — Seat Availability</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230a0a0a'/%3E%3Cpath d='M6 6h12M6 10h12M6 14h8' stroke='%23f4f3f1' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+<link rel="stylesheet" href="css/style.css" />
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("sl-theme");
+      if (t === "light") document.documentElement.setAttribute("data-theme", "light");
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar card">
+      <div class="brand">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+        <div>
+          <h1>Smart Library</h1>
+          <div class="eyebrow"><span class="status-dot live" id="statusDot"></span> <span id="statusText">Live seating map</span></div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="clock-wrap">
+          <div class="clock" id="clock">--:--:--</div>
+          <div class="updated-ago" id="updatedAgo">—</div>
+        </div>
+        <button class="icon-btn" id="themeToggle" title="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M4.5 12H2M22 12h-2.5M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+        </button>
+        <a class="top-nav-link" href="admin.html">Admin panel →</a>
+      </div>
+    </div>
+
+    <!-- Signature element: reading-room occupancy stamp -->
+    <div class="card occupancy-card" style="margin-bottom: 14px;">
+      <div class="occupancy-ring" id="occupancyRing"><span id="occupancyPct">–</span></div>
+      <div class="occupancy-copy">
+        <div class="value" id="occupancyHeadline">Reading room is loading…</div>
+        <div class="label">Library-wide occupancy, right now</div>
+      </div>
+    </div>
+
+    <div class="stats-row" style="margin-bottom:14px;">
+      <div class="card stat-card skeleton" id="cardEmpty">
+        <div class="value" id="statEmpty">–</div>
+        <div class="label">Seats free</div>
+      </div>
+      <div class="card stat-card skeleton" id="cardOccupied">
+        <div class="value" id="statOccupied">–</div>
+        <div class="label">Occupied</div>
+      </div>
+      <div class="card stat-card overstay skeleton" id="cardOverstay">
+        <div class="value" id="statOverstay">–</div>
+        <div class="label">Overstay (2h+)</div>
+      </div>
+      <div class="card stat-card skeleton" id="cardTotal">
+        <div class="value" id="statTotal">–</div>
+        <div class="label">Total seats</div>
+      </div>
+    </div>
+
+    <div class="card filter-bar">
+      <div class="search-input">
+        <span id="searchIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.2" y2="16.2"/></svg></span>
+        <input id="seatSearch" type="text" placeholder="Search seat, department, or name…" autocomplete="off" />
+      </div>
+      <div class="chip-row" id="deptChipRow"><!-- filled by app.js --></div>
+    </div>
+
+    <div id="deptSections"><!-- filled by app.js --></div>
+
+    <div class="card legend chip-row" id="statusLegend">
+      <div class="chip" data-status="empty"><span class="swatch"></span> Empty seat</div>
+      <div class="chip" data-status="occupied"><span class="swatch occupied"></span> Occupied · under 2h</div>
+      <div class="chip" data-status="overstay"><span class="swatch overstay"></span> Overstay · 2h+</div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
